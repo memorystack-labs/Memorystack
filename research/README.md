@@ -10,11 +10,11 @@ This directory contains research papers and methodology documentation for Memory
 
 **Author:** Pandurang Mopgar (research@memorystack.app)
 
-**Abstract:** Presents MemoryStack's multi-stage retrieval system achieving 92.6% accuracy on LongMemEval benchmark across 500 questions spanning six categories.
+**Abstract:** Presents MemoryStack's multi-stage retrieval system achieving 92.8% accuracy on LongMemEval benchmark across 500 questions spanning six categories.
 
 **Key Results:**
-- **92.6% overall accuracy** on LongMemEval
-- 98.6% on Single-Session User
+- **92.8% overall accuracy** on LongMemEval
+- 100% on Single-Session User
 - 91.1% on Single-Session Assistant
 - 89.5% on Multi-Session
 - 93.3% on Preference
@@ -28,7 +28,7 @@ This directory contains research papers and methodology documentation for Memory
 - LLM Re-ranking (semantic relevance scoring)
 
 **Comparison:**
-- MemoryStack: 92.6% overall
+- MemoryStack: 92.8% overall
 - Zep (gpt-4o): 71.2% overall
 - Full-context (gpt-4o): 60.2% overall
 
