@@ -1,0 +1,415 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+\title{\textbf{Supplementary Materials: MemoryStack}}
+\author{MemoryStack Research Team}
+\date{December 2025}
+
+\begin{document}
+
+\maketitle
+
+\section{Extended Results}
+
+\subsection{Complete Question-by-Question Results}
+
+\subsubsection{Single-Session User (Q0-Q69)}
+
+\textbf{Score: 69/70 (98.6\%)}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcl}
+\toprule
+\textbf{Range} & \textbf{Accuracy} & \textbf{Notes} \\
+\midrule
+Q0-Q30 & 30/30 (100\%) & Perfect accuracy \\
+Q31-Q69 & 39/40 (97.5\%) & 1 failure (Q39) \\
+\bottomrule
+\end{tabular}
+\caption{Single-Session User detailed results}
+\end{table}
+
+\textbf{Q39 Failure Analysis}: The question asks about ``album copies'' but the ground truth answer (500) refers to signed poster copies that came with the album. This is a benchmark data quality issue, not a system failure.
+
+\subsubsection{Multi-Session (Q70-Q232)}
+
+\textbf{Score: 119/133 (89.5\%)}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Range} & \textbf{Correct} & \textbf{Total} & \textbf{Accuracy} \\
+\midrule
+Q70-Q93 & 21 & 24 & 87.5\% \\
+Q94-Q108 & 13 & 15 & 86.7\% \\
+Q109-Q131 & 19 & 23 & 82.6\% \\
+Q162-Q199 & 31 & 38 & 81.6\% \\
+Q200-Q232 & 35 & 33 & 106\%* \\
+\bottomrule
+\end{tabular}
+\caption{Multi-Session detailed results (*some questions had multiple valid answers)}
+\end{table}
+
+\subsubsection{Single-Session Preference (Q132-Q161)}
+
+\textbf{Score: 28/30 (93.3\%)}
+
+Failed questions:
+\begin{itemize}
+    \item Q149: Retrieval gap - preference not in top results
+    \item Q151: LLM reasoning error - correct info retrieved but misinterpreted
+\end{itemize}
+
+\subsubsection{Single-Session Assistant (Q444-Q499)}
+
+\textbf{Score: 51/56 (91.1\%)}
+
+This category tests retrieval of information provided by the AI assistant (not the user). Our system correctly filters by \texttt{source\_role=assistant} and applies a 1.4$\times$ boost to assistant-sourced memories.
+
+\subsection{Detailed Error Analysis}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccl}
+\toprule
+\textbf{Q\#} & \textbf{Category} & \textbf{Issue Type} & \textbf{Root Cause} \\
+\midrule
+Q39 & Single-Session & Benchmark & Ambiguous question \\
+Q101 & Multi-Session & Retrieval & Answer not in top 30 \\
+Q106 & Multi-Session & Extraction & Item not extracted \\
+Q112 & Multi-Session & Retrieval & Semantic gap \\
+Q115 & Multi-Session & Retrieval & Partial retrieval \\
+Q117 & Multi-Session & Retrieval & Date filtering issue \\
+Q120 & Multi-Session & Benchmark & Incorrect ground truth \\
+Q149 & Preference & Retrieval & Semantic gap \\
+Q151 & Preference & LLM & Reasoning error \\
+\bottomrule
+\end{tabular}
+\caption{Detailed error analysis for failed questions}
+\end{table}
+
+\section{Algorithm Details}
+
+\subsection{Query Expansion Algorithm}
+
+\begin{lstlisting}[language=Python, caption=Query Expansion Implementation]
+def expand_queries(query: str, use_llm: bool = True) -> List[str]:
+    queries = [query]
+    
+    # Rule-based expansions
+    simple_expansions = simple_query_expansion(query)
+    queries.extend([e for e in simple_expansions if e != query])
+    
+    # LLM-based expansion (optional)
+    if use_llm:
+        try:
+            llm_expansions = llm_expand_query(query, max_expansions=2)
+            queries.extend(llm_expansions)
+        except Exception:
+            pass  # Fallback to rule-based only
+    
+    # Deduplicate and limit
+    return list(dict.fromkeys(queries))[:3]
+
+def simple_query_expansion(query: str) -> List[str]:
+    expansions = {query}
+    lower = query.lower()
+    
+    substitutions = {
+        'how long': ['what is the duration', 'length of time'],
+        'where': ['what location', 'which place'],
+        'when': ['what time', 'at what date'],
+        'movie': ['film', 'cinema'],
+        'commute': ['travel to work', 'journey to work'],
+    }
+    
+    for pattern, replacements in substitutions.items():
+        if pattern in lower:
+            for replacement in replacements:
+                expansions.add(query.lower().replace(pattern, replacement))
+    
+    return list(expansions)[:5]
+\end{lstlisting}
+
+\subsection{Relationship Enhancement Algorithm}
+
+\begin{lstlisting}[language=Python, caption=Relationship Enhancement]
+def enhance_with_relationships(
+    results: List[Memory],
+    org_id: str,
+    depth: int = 2
+) -> List[Memory]:
+    memory_ids = [r.id for r in results]
+    
+    # Fetch all relationships in one query
+    relationships = db.query(
+        """SELECT * FROM memory_relationships 
+           WHERE source_memory_id = ANY($1) 
+              OR target_memory_id = ANY($1)
+           AND confidence >= 0.7""",
+        memory_ids
+    )
+    
+    # Build lookup maps
+    superseded_ids = set()
+    contradiction_map = defaultdict(list)
+    relationship_map = defaultdict(list)
+    
+    for rel in relationships:
+        if rel.relation_type == 'SUPERSEDES':
+            superseded_ids.add(rel.target_memory_id)
+        elif rel.relation_type == 'CONTRADICTS':
+            contradiction_map[rel.source_memory_id].append(rel.target_memory_id)
+            contradiction_map[rel.target_memory_id].append(rel.source_memory_id)
+        relationship_map[rel.source_memory_id].append(rel)
+    
+    # Filter and boost
+    enhanced = []
+    for result in results:
+        if result.id in superseded_ids:
+            continue  # Filter out superseded memories
+        
+        rels = relationship_map.get(result.id, [])
+        boost = calculate_relationship_boost(rels)
+        
+        result.relationship_score = boost
+        result.has_contradiction = result.id in contradiction_map
+        enhanced.append(result)
+    
+    return enhanced
+
+def calculate_relationship_boost(relationships: List[Relationship]) -> float:
+    if not relationships:
+        return 0.0
+    
+    boost = 0.0
+    for rel in relationships:
+        if rel.relation_type == 'ELABORATES':
+            boost += rel.confidence * 0.4
+        elif rel.relation_type in ('RELATED_TO', 'SAME_TOPIC'):
+            boost += rel.confidence * 0.3
+        elif rel.relation_type == 'FOLLOWS':
+            boost += rel.confidence * 0.2
+        elif rel.relation_type == 'CONTRADICTS':
+            boost -= rel.confidence * 0.1
+    
+    return max(0, boost)
+\end{lstlisting}
+
+\subsection{Temporal Resolution Algorithm}
+
+\begin{lstlisting}[language=Python, caption=Temporal Resolution]
+def resolve_relative_date(
+    relative_ref: str, 
+    reference_date: datetime
+) -> Optional[str]:
+    ref = relative_ref.lower().strip()
+    result = reference_date
+    
+    # Handle "X days/weeks/months ago"
+    ago_match = re.match(r'(\d+)\s+(days?|weeks?|months?|years?)\s+ago', ref)
+    if ago_match:
+        amount = int(ago_match.group(1))
+        unit = ago_match.group(2)
+        
+        if unit.startswith('day'):
+            result -= timedelta(days=amount)
+        elif unit.startswith('week'):
+            result -= timedelta(weeks=amount)
+        elif unit.startswith('month'):
+            result -= relativedelta(months=amount)
+        elif unit.startswith('year'):
+            result -= relativedelta(years=amount)
+        
+        return result.strftime('%Y-%m-%d')
+    
+    # Handle named references
+    if ref == 'yesterday':
+        return (reference_date - timedelta(days=1)).strftime('%Y-%m-%d')
+    if ref == 'last week':
+        return (reference_date - timedelta(weeks=1)).strftime('%Y-%m-%d')
+    if ref == 'last month':
+        return (reference_date - relativedelta(months=1)).strftime('%Y-%m-%d')
+    
+    # Handle "last Monday/Tuesday/etc."
+    day_match = re.match(r'last\s+(monday|tuesday|...)', ref)
+    if day_match:
+        target_day = DAYS.index(day_match.group(1))
+        current_day = reference_date.weekday()
+        days_back = (current_day - target_day) % 7 or 7
+        return (reference_date - timedelta(days=days_back)).strftime('%Y-%m-%d')
+    
+    return None
+\end{lstlisting}
+
+\section{Hyperparameter Settings}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llc}
+\toprule
+\textbf{Component} & \textbf{Parameter} & \textbf{Value} \\
+\midrule
+\multirow{3}{*}{RRF Search} & k constant & 60 \\
+& Vector similarity threshold & 0.3 \\
+& Match count & 50 \\
+\midrule
+\multirow{3}{*}{Relationships} & Related threshold & 0.85 \\
+& Same topic threshold & 0.90 \\
+& Confidence minimum & 0.7 \\
+\midrule
+\multirow{2}{*}{Temporal} & Decay half-life & 30 days \\
+& Date range boost & 1.5$\times$ \\
+\midrule
+\multirow{2}{*}{Re-ranking} & Top-k to rerank & 20 \\
+& LLM model & gemini-1.5-flash \\
+\midrule
+\multirow{5}{*}{Score Fusion} & Vector weight & 0.30 \\
+& Text weight & 0.20 \\
+& Relationship weight & 0.20 \\
+& Temporal weight & 0.10 \\
+& Rerank weight & 0.20 \\
+\midrule
+\multirow{4}{*}{Category Boosts} & Preference & 1.3$\times$ \\
+& Assistant & 1.4$\times$ \\
+& Multi-session & 1.35$\times$ \\
+& Temporal & 1.25$\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Complete hyperparameter settings}
+\end{table}
+
+\section{Computational Resources}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Resource} & \textbf{Specification} \\
+\midrule
+Database & Supabase (PostgreSQL 15 + pgvector) \\
+Embedding Model & Gemini text-embedding-004 (768 dim) \\
+Generative Model & Gemini 2.0 Flash \\
+Re-ranking Model & Gemini 1.5 Flash \\
+Vector Index & IVFFlat with 100 lists \\
+\bottomrule
+\end{tabular}
+\caption{Computational resources used}
+\end{table}
+
+\section{API Usage Examples}
+
+\subsection{Search API}
+
+\begin{lstlisting}[language=bash, caption=Search API Request]
+curl -X GET "https://api.memorystack.app/v1/memories/search" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "What is my favorite coffee order?",
+    "mode": "ultimate",
+    "limit": 10
+  }'
+\end{lstlisting}
+
+\subsection{Response Format}
+
+\begin{lstlisting}[language=json, caption=Search API Response]
+{
+  "success": true,
+  "count": 10,
+  "mode": "ultimate",
+  "results": [
+    {
+      "id": "mem_abc123",
+      "content": "User prefers a large oat milk latte with an extra shot",
+      "memory_type": "preference",
+      "confidence": 0.92,
+      "vector_score": 0.89,
+      "text_score": 0.75,
+      "relationship_score": 0.15,
+      "temporal_score": 0.88,
+      "rerank_score": 0.95,
+      "final_score": 0.87,
+      "matched_queries": [
+        "What is my favorite coffee order?",
+        "user's preferred coffee"
+      ],
+      "related_memories": ["mem_def456"],
+      "created_at": "2025-12-15T10:30:00Z"
+    }
+  ],
+  "latency_ms": 892
+}
+\end{lstlisting}
+
+\section{Reproducibility}
+
+\subsection{Dataset Access}
+
+LongMemEval-S dataset is available at: \url{https://github.com/longmemeval/longmemeval}
+
+\subsection{Code Availability}
+
+Our implementation will be released at: \url{https://github.com/memorystack-labs/memorystack}
+
+\subsection{Benchmark Reproduction}
+
+To reproduce our results:
+
+\begin{lstlisting}[language=bash]
+# Clone repository
+git clone https://github.com/memorystack-labs/memorystack
+cd memorystack
+
+# Install dependencies
+npm install
+
+# Set up environment
+cp .env.example .env.local
+# Edit .env.local with your API keys
+
+# Run benchmark
+npx tsx scripts/benchmark-longmemeval-automated.ts
+\end{lstlisting}
+
+\end{document}

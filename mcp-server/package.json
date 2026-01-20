@@ -1,0 +1,62 @@
+{
+  "name": "@memorystack/mcp-server",
+  "version": "1.0.0",
+  "description": "Model Context Protocol (MCP) server for MemoryStack - Semantic memory layer for AI applications",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "memorystack-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "memory",
+    "ai",
+    "memorystack",
+    "semantic-memory",
+    "claude",
+    "cursor",
+    "kiro",
+    "llm",
+    "ai-memory",
+    "adaptive-learning",
+    "vector-search",
+    "embeddings"
+  ],
+  "author": "MemoryStack Labs <support@memorystack.app>",
+  "license": "MIT",
+  "homepage": "https://memorystack.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/memorystack-labs/memorystack-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/memorystack-labs/memorystack-mcp/issues"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.5.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "express-chat-api",
+  "version": "1.0.0",
+  "description": "REST API chatbot with persistent memory using Express.js and MemoryStack",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "keywords": [
+    "memorystack",
+    "chatbot",
+    "express",
+    "gemini",
+    "memory"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "@memorystack/sdk": "^1.0.0",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2"
+  }
+}

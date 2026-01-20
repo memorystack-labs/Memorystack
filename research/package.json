@@ -1,0 +1,11 @@
+{
+    "name": "arc-agi-test",
+    "version": "1.0.0",
+    "scripts": {
+        "test": "node test-arc-skills.js"
+    },
+    "dependencies": {
+        "@google/generative-ai": "^0.21.0",
+        "dotenv": "^16.3.1"
+    }
+}

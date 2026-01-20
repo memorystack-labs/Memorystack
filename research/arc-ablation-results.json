@@ -1,0 +1,69 @@
+{
+  "raw": {
+    "correct": 1,
+    "totalSim": 1,
+    "count": 2
+  },
+  "fiveLayer": {
+    "correct": 1,
+    "totalSim": 1.7722082985240881,
+    "count": 3
+  },
+  "tasks": [
+    {
+      "taskId": "0934a4d8",
+      "raw": {
+        "exact": false,
+        "similarity": 0
+      },
+      "fiveLayer": {
+        "exact": false,
+        "similarity": 0.14814814814814814
+      }
+    },
+    {
+      "taskId": "135a2760",
+      "raw": {
+        "exact": false,
+        "similarity": 0
+      },
+      "fiveLayer": {
+        "exact": true,
+        "similarity": 1
+      }
+    },
+    {
+      "taskId": "136b0064",
+      "raw": {
+        "exact": true,
+        "similarity": 1
+      },
+      "fiveLayer": {
+        "exact": false,
+        "similarity": 0.6240601503759399
+      }
+    },
+    {
+      "taskId": "13e47133",
+      "raw": {
+        "exact": false,
+        "similarity": 0
+      },
+      "fiveLayer": {
+        "exact": false,
+        "similarity": 0
+      }
+    },
+    {
+      "taskId": "142ca369",
+      "raw": {
+        "exact": false,
+        "similarity": 0
+      },
+      "fiveLayer": {
+        "exact": false,
+        "similarity": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# Core dependencies
+requests>=2.31.0
+
+# Optional dependencies for examples
+python-dotenv>=1.0.0
+google-generativeai>=0.3.0
+
+# Optional: CrewAI integration
+# crewai>=0.1.0
+
+# Optional: LangChain integration
+# langchain>=0.1.0
+# langchain-google-genai>=0.0.5
