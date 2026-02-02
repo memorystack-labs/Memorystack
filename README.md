@@ -5,19 +5,43 @@
 [![npm](https://img.shields.io/npm/v/@memorystack/sdk)](https://www.npmjs.com/package/@memorystack/sdk)
 [![PyPI](https://img.shields.io/pypi/v/memorystack)](https://pypi.org/project/memorystack/)
 
-**The adaptive memory layer for AI applications.** Build AI agents that learn, remember, and evolve.
+**Memory layer for agents that works like human.** Connect with anything — [Read the Docs](https://memorystack.app/docs).
 
 ## 🧠 What is MemoryStack?
 
-MemoryStack is more than storage — it's a complete cognitive memory system:
+MemoryStack is a **semantic memory infrastructure** that gives AI applications the ability to remember, learn, and adapt—just like human memory. Built for developers creating AI agents, chatbots, and multi-agent systems, it provides persistent memory that doesn't just store information, but actively learns from it.
 
-- **Importance Scoring** - Automatically identifies what matters
-- **Contradiction Detection** - Resolves conflicts and updates beliefs
-- **Memory Consolidation** - Merges duplicates and removes redundancy
-- **Temporal Decay** - Simulates natural forgetting (protects important memories)
-- **Reflection** - Discovers patterns and generates insights
+### The Problem We Solve
 
-Unlike traditional memory systems that just remember facts, MemoryStack **learns and adapts**.
+Traditional AI applications suffer from "memory amnesia"—they forget context between sessions, can't learn from patterns, and fail to adapt to user preferences. This leads to repetitive conversations, inability to personalize, and fragmented context in multi-agent systems.
+
+### How MemoryStack Works
+
+Unlike simple vector databases or key-value stores, MemoryStack implements a **complete cognitive cycle** inspired by human memory:
+
+**Traditional Memory Systems:**
+> "I remember you like coffee"
+
+**MemoryStack:**
+> "I learned you have a morning coffee routine between 7:45-8:15am on weekdays. Your preference evolved from tea to coffee over the past month. Would you like me to suggest your usual order at 7:50am tomorrow?"
+
+This is **adaptive learning**—the system doesn't just recall facts, it discovers patterns, detects contradictions, and generates insights that enable truly intelligent AI behavior.
+
+### Core Capabilities
+
+- **🔍 Hybrid Search** - Combines vector similarity (semantic understanding) with text search (keyword matching) for accurate retrieval
+- **🧠 Adaptive Learning** - Automatic importance scoring, contradiction detection, and pattern reflection
+- **🤖 Multi-Agent Ready** - Agent-specific memory, team collaboration, and seamless context handoffs
+- **🏢 Enterprise-Grade** - Multi-tenant architecture with complete data isolation, GDPR compliance, and SOC2 readiness
+- **⚡ Developer-Friendly** - Simple SDKs (Node.js, Python), MCP server for Claude/Cursor, and comprehensive REST API
+
+### Built For
+
+- **AI Chatbots** - Remember user preferences and conversation history across sessions
+- **Personal Assistants** - Learn from interactions and provide personalized recommendations
+- **Multi-Agent Systems** - Enable agent collaboration with shared memory and coordinated context
+- **Customer Support** - Track customer history and preferences for better service
+- **Educational AI** - Adaptive tutoring that learns student patterns and adjusts teaching strategies
 
 ## 📦 What's Included
 
