@@ -30,44 +30,44 @@ import {
 export class MemoryStackClient {
   private client: AxiosInstance;
   private apiKey: string;
-  
+
   // Optional agent context (auto-detected or explicit)
   private agentId?: string;
   private projectId?: string;
   private sessionId?: string;
   private agentName?: string;
   private agentType?: string;
-  
+
   // Client configuration
   private timeout: number;
   private retryConfig: Required<RetryConfig>;
   private enableLogging: boolean;
   private logger: Logger;
-  private readonly sdkVersion = '1.0.3';
+  private readonly sdkVersion = '1.0.4';
 
   constructor(config: MemoryStackConfig) {
     if (!config.apiKey) {
       throw new ValidationError('API key is required');
     }
-    
+
     // Use default production URL if not provided
     const baseUrlInput = config.baseUrl || 'https://www.memorystack.app';
-    
+
     this.apiKey = config.apiKey;
     this.sessionId = config.sessionId;
     this.agentName = config.agentName;
     this.agentType = config.agentType;
-    
+
     // Client configuration with defaults
     this.timeout = config.timeout ?? 30000;
     this.enableLogging = config.enableLogging ?? false;
     this.logger = config.logger ?? {
-      debug: () => {},
+      debug: () => { },
       info: (msg, data) => console.log(`[MemoryOS] ${msg}`, data || ''),
       warn: (msg, data) => console.warn(`[MemoryOS] ${msg}`, data || ''),
       error: (msg, data) => console.error(`[MemoryOS] ${msg}`, data || ''),
     };
-    
+
     // Retry configuration with defaults
     this.retryConfig = {
       maxRetries: config.retryConfig?.maxRetries ?? 3,
@@ -75,7 +75,7 @@ export class MemoryStackClient {
       maxRetryDelay: config.retryConfig?.maxRetryDelay ?? 10000,
       retryableStatusCodes: config.retryConfig?.retryableStatusCodes ?? [408, 429, 500, 502, 503, 504],
     };
-    
+
     // Ensure baseUrl doesn't end with /api/v1 if it already does
     let baseUrl = baseUrlInput.trim();
     if (baseUrl.endsWith('/api/v1')) {
@@ -84,7 +84,7 @@ export class MemoryStackClient {
     if (!baseUrl.endsWith('/api/v1')) {
       baseUrl = `${baseUrl}/api/v1`;
     }
-    
+
     this.client = axios.create({
       baseURL: baseUrl,
       headers: {
@@ -96,7 +96,7 @@ export class MemoryStackClient {
       },
       timeout: this.timeout,
     });
-    
+
     // Auto-detect agent framework if not explicitly provided
     if (!this.agentName) {
       const detected = this.detectAgentFramework();
@@ -105,7 +105,7 @@ export class MemoryStackClient {
         this.agentType = detected.type;
       }
     }
-    
+
     // Initialize agent if name is provided or detected
     if (this.agentName) {
       this.initializeAgent(config.projectName || 'default').catch(err => {
@@ -119,7 +119,7 @@ export class MemoryStackClient {
         // Generate request ID
         const requestId = this.generateRequestId();
         config.headers['X-Request-ID'] = requestId;
-        
+
         if (this.enableLogging) {
           this.logger.debug?.('Request', {
             method: config.method?.toUpperCase(),
@@ -128,7 +128,7 @@ export class MemoryStackClient {
             headers: { ...config.headers, Authorization: '[REDACTED]' },
           });
         }
-        
+
         return config;
       },
       (error) => {
@@ -155,21 +155,21 @@ export class MemoryStackClient {
       async (error: AxiosError<any>) => {
         const requestId = error.config?.headers?.['X-Request-ID'];
         const retryCount = (error.config as any)?.['__retryCount'] || 0;
-        
+
         // Check if we should retry
         const isNetworkError = !error.response && error.request;
-        const isRetryableStatus = error.response && 
-                                 this.retryConfig.retryableStatusCodes.includes(error.response.status);
-        
-        const shouldRetry = (isNetworkError || isRetryableStatus) && 
-                           retryCount < this.retryConfig.maxRetries;
-        
+        const isRetryableStatus = error.response &&
+          this.retryConfig.retryableStatusCodes.includes(error.response.status);
+
+        const shouldRetry = (isNetworkError || isRetryableStatus) &&
+          retryCount < this.retryConfig.maxRetries;
+
         if (shouldRetry) {
           const delay = Math.min(
             this.retryConfig.retryDelay * Math.pow(2, retryCount),
             this.retryConfig.maxRetryDelay
           );
-          
+
           if (this.enableLogging) {
             this.logger.warn?.(`Retrying request (attempt ${retryCount + 1}/${this.retryConfig.maxRetries}) after ${delay}ms`, {
               url: error.config?.url,
@@ -177,17 +177,17 @@ export class MemoryStackClient {
               error: error.message,
             });
           }
-          
+
           // Wait before retrying
           await this.sleep(delay);
-          
+
           // Mark retry count
           (error.config as any)['__retryCount'] = retryCount + 1;
-          
+
           // Retry the request
           return this.client.request(error.config!);
         }
-        
+
         // No more retries - handle error
         if (this.enableLogging) {
           this.logger.error?.('Response error', {
@@ -198,7 +198,7 @@ export class MemoryStackClient {
             retryCount,
           });
         }
-        
+
         if (error.response) {
           const status = error.response.status;
           const message = error.response.data?.error || 'API request failed';
@@ -268,7 +268,7 @@ export class MemoryStackClient {
         type: agent.role || 'crewai'
       };
     }
-    
+
     // Check for LangGraph
     if (typeof global !== 'undefined' && (global as any).__langgraph_agent__) {
       const agent = (global as any).__langgraph_agent__;
@@ -277,7 +277,7 @@ export class MemoryStackClient {
         type: 'langgraph'
       };
     }
-    
+
     // Check for AutoGPT
     if (typeof global !== 'undefined' && (global as any).__autogpt_agent__) {
       const agent = (global as any).__autogpt_agent__;
@@ -286,7 +286,7 @@ export class MemoryStackClient {
         type: 'autonomous'
       };
     }
-    
+
     return null;
   }
 
@@ -336,7 +336,7 @@ export class MemoryStackClient {
   ): Promise<CreateMemoryResponse> {
     // Normalize content to messages array
     let messages: Message[];
-    
+
     if (typeof content === 'string') {
       // Simple string -> single user message
       messages = [{ role: 'user', content }];
@@ -366,16 +366,16 @@ export class MemoryStackClient {
     const teamId = options?.teamId || options?.metadata?.team_id;
     const sessionId = options?.sessionId || options?.metadata?.session_id || this.sessionId;
     const conversationId = options?.conversationId || options?.metadata?.conversation_id;
-    
+
     // Filter out scoping fields from metadata (they go to top level)
-    const cleanMetadata = options?.metadata 
+    const cleanMetadata = options?.metadata
       ? Object.fromEntries(
-          Object.entries(options.metadata).filter(([key]) => 
-            !['agent_id', 'team_id', 'session_id', 'conversation_id'].includes(key)
-          )
+        Object.entries(options.metadata).filter(([key]) =>
+          !['agent_id', 'team_id', 'session_id', 'conversation_id'].includes(key)
         )
+      )
       : undefined;
-    
+
     const payload: any = {
       messages,
       ...(options?.userId && { user_id: options.userId }),
@@ -390,13 +390,13 @@ export class MemoryStackClient {
       // Clean metadata (without scoping fields)
       ...(cleanMetadata && Object.keys(cleanMetadata).length > 0 && { metadata: cleanMetadata }),
     };
-    
+
     const endpoint = this.agentName ? '/memories/agents' : '/memories';
     const response = await this.client.post<CreateMemoryResponse>(endpoint, payload);
-    
+
     if (response.data.agent_id) this.agentId = response.data.agent_id;
     if (response.data.project_id) this.projectId = response.data.project_id;
-    
+
     return response.data;
   }
 
@@ -424,14 +424,14 @@ export class MemoryStackClient {
         );
       }
     }
-    
+
     // Validate order
     if (request.order && !['asc', 'desc'].includes(request.order)) {
       throw new ValidationError(
         `Invalid order: "${request.order}". Must be 'asc' or 'desc'`
       );
     }
-    
+
     // Validate min_confidence
     if (request.min_confidence !== undefined) {
       if (typeof request.min_confidence !== 'number' || request.min_confidence < 0 || request.min_confidence > 1) {
@@ -440,9 +440,9 @@ export class MemoryStackClient {
         );
       }
     }
-    
+
     const params = new URLSearchParams();
-    
+
     if (request.user_id !== undefined) {
       params.append('user_id', request.user_id);
     }
@@ -559,17 +559,17 @@ export class MemoryStackClient {
     if (!memoryId || memoryId.trim().length === 0) {
       throw new ValidationError('Memory ID is required');
     }
-    
+
     // Validate that at least one field is being updated
     if (!updates.content && updates.memory_type === undefined && updates.confidence === undefined && updates.metadata === undefined) {
       throw new ValidationError('At least one field must be provided for update');
     }
-    
+
     // Validate content if provided
     if (updates.content !== undefined && updates.content.trim().length === 0) {
       throw new ValidationError('Content cannot be empty');
     }
-    
+
     // Validate confidence if provided
     if (updates.confidence !== undefined) {
       if (typeof updates.confidence !== 'number' || updates.confidence < 0 || updates.confidence > 1) {
@@ -646,13 +646,15 @@ export class MemoryStackClient {
     query: string,
     options?: {
       userId?: string;
-      limit?: number;
+      min_confidence?: number;
+      // Allow other parameters (e.g., start_date, end_date, etc.)
+      [key: string]: any;
     }
   ): Promise<SearchMemoriesResponse> {
     if (!query || query.trim().length === 0) {
       throw new ValidationError('Search query is required');
     }
-    
+
     const limit = options?.limit ?? 10;
     if (limit < 1 || limit > 50) {
       throw new ValidationError('Limit must be between 1 and 50');
@@ -663,8 +665,32 @@ export class MemoryStackClient {
     params.append('limit', limit.toString());
     // Use best default mode internally - user doesn't need to know
     params.append('mode', 'hybrid');
-    
-    if (options?.userId) params.append('user_id', options.userId);
+
+    // Add known parameter mappings (camelCase -> snake_case) and pass through others
+    if (options) {
+      if (options.userId) params.append('user_id', options.userId);
+      if (options.agentId) params.append('agent_id', options.agentId);
+      if (options.teamId) params.append('team_id', options.teamId);
+      if (options.sessionId) params.append('session_id', options.sessionId);
+      if (options.conversationId) params.append('conversation_id', options.conversationId);
+      if (options.memory_type) params.append('memory_type', options.memory_type);
+      if (options.min_confidence !== undefined) params.append('min_confidence', options.min_confidence.toString());
+
+      // Pass through any other options as-is
+      const knownKeys = [
+        'userId', 'limit', 'agentId', 'teamId', 'sessionId',
+        'conversationId', 'memory_type', 'min_confidence'
+      ];
+
+      Object.keys(options).forEach(key => {
+        if (!knownKeys.includes(key) && options[key] !== undefined && options[key] !== null) {
+          // Convert camelCase to snake_case for common convention if needed, 
+          // or just pass as is (user responsibility to match API).
+          // We'll pass as-is to be safe and flexible.
+          params.append(key, String(options[key]));
+        }
+      });
+    }
 
     const response = await this.client.get(`/memories/search?${params.toString()}`);
     return response.data;
@@ -737,14 +763,14 @@ export class MemoryStackClient {
         );
       }
     }
-    
+
     // Validate analysisDepth
     if (options?.analysisDepth && !['shallow', 'deep'].includes(options.analysisDepth)) {
       throw new ValidationError(
         `Invalid analysisDepth: "${options.analysisDepth}". Must be 'shallow' or 'deep'`
       );
     }
-    
+
     // Validate minPatternStrength
     if (options?.minPatternStrength !== undefined) {
       if (typeof options.minPatternStrength !== 'number' || options.minPatternStrength < 0 || options.minPatternStrength > 1) {
@@ -822,7 +848,7 @@ export class MemoryStackClient {
     if (!memories || memories.length === 0) {
       throw new ValidationError('At least one memory is required for import');
     }
-    
+
     const response = await this.client.post('/memories/import', { memories });
     return response.data;
   }

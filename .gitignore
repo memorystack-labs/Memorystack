@@ -35,11 +35,35 @@ npm-debug.log*
 # OS
 Thumbs.db
 
-# Research Data
+     
+# Research Projects Cleanup (ARC, CO2, Chess)
 research/ARC-AGI/
 research/ARC-AGI-2/
 research/HARDMath/
-research/*arc*.js
-research/*arc*.ts
+research/chess-game/
+research/dft_results/
+research/chess.com-boards-and-pieces/
+research/AutoDock-Vina/
+research/metalearning-storage/
+research/md_work_dir/
+research/paper/
+
+# Simulation and Calculation Outputs (XTB, MD, DFT)
+research/scoord.*
+research/xtb*
+research/mdrestart
+research/wbo
+research/charges
+research/*.xyz
+research/*.csv
+
+# Ignore Research Scripts, Data, and Text
+research/*.js
+research/*.ts
+research/*.py
+research/*.json
+research/*.md
+research/*.sql
+research/*.txt
 research/.env
-research/claude-training-data*.json
+research/.xtboptok

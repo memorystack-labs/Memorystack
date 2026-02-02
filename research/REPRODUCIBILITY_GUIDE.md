@@ -204,8 +204,48 @@ If you use these benchmark results, please cite:
 ```bibtex
 @misc{memorystack2025,
   title={MemoryStack: Multi-Stage Retrieval for Long-Term AI Memory},
-  author={MemoryStack Labs},
+  author={Pandurang Mopgar},
   year={2025},
   url={https://github.com/memorystack-labs/memorystack}
 }
 ```
+
+
+Node.js v22.16.0
+(base) PS C:\Users\admin\Downloads\memos\memorystack\research>  node arc-python-solver.js 2 26
+🗄️ Initializing 5-Layer System (Python Domain)...
+   L2 Python Skills: 8
+   L3 Algorithmic Patterns: 0
+
+🧩 Solving Task: 1b60fb0c
+   Attempt 1/3...
+   ❌ Verification Failed: Mismatch on Ex 1.
+Expected: [[0,0,0,0,0,0,0,0,0,0],[0,0,0,1,1,1,0,0,0,0],[0,0,0,0,1,1,0,0,0,0],[0,0,...
+   🤔 Reflecting on failure...
+   ⚠️ Could not add strategy: Could not find the 'domain' column of 'meta_sttrategies' in the schema cache
+   📝 Added speculative strategy to Layer 4
+   📓 Added journal entry to Layer 5 Self-Model
+   Attempt 2/3...
+   ❌ Verification Failed: Mismatch on Ex 1.
+Expected: [[0,0,0,0,0,0,0,0,0,0],[0,0,0,1,1,1,0,0,0,0],[0,0,0,0,1,1,0,0,0,0],[0,0,...
+   🤔 Reflecting on failure...
+   ⚠️ Could not add strategy: Could not find the 'domain' column of 'meta_sttrategies' in the schema cache
+   📝 Added speculative strategy to Layer 4
+   📓 Added journal entry to Layer 5 Self-Model
+   Attempt 3/3...
+   ✅ Code verified on ALL training examples!
+   ✅ Stored Python code as new Skill
+   🏁 Final Verification: SUCCESS
+
+🧩 Solving Task: 1bfc4729
+   Attempt 1/3...
+   ❌ Verification Failed: Mismatch on Ex 1.
+Expected: [[6,6,6,6,6,6,6,6,6,6],[6,0,0,0,0,0,0,0,0,6],[6,6,6,6,6,6,6,6,6,6],[6,0,...
+   🤔 Reflecting on failure...
+   ⚠️ Could not add strategy: Could not find the 'domain' column of 'meta_sttrategies' in the schema cache
+   📝 Added speculative strategy to Layer 4
+   📓 Added journal entry to Layer 5 Self-Model
+   Attempt 2/3...
+   ✅ Code verified on ALL training examples!
+   ✅ Stored Python code as new Skill
+   🏁 Final Verification: SUCCESS

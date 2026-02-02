@@ -12,7 +12,7 @@ long_description = readme_file.read_text(encoding="utf-8") if readme_file.exists
 
 setup(
     name="memorystack",
-    version="1.0.1",
+    version="1.0.4",
     author="MemoryStack Team",
     author_email="support@memorystack.app",
     description="Official Python SDK for MemoryStack - Semantic memory management for AI agents",

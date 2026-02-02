@@ -1,6 +1,6 @@
 {
   "name": "@memorystack/sdk",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Official Node.js SDK for MemoryStack - Semantic memory layer for AI applications",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -38,4 +38,3 @@
     "node": ">=16.0.0"
   }
 }
-

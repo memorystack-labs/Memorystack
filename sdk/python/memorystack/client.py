@@ -30,7 +30,7 @@ from .exceptions import (
 class MemoryStackClient:
     """Client for interacting with MemoryStack API"""
     
-    SDK_VERSION = "1.0.3"
+    SDK_VERSION = "1.0.4"
 
     def __init__(
         self,
@@ -604,6 +604,7 @@ class MemoryStackClient:
         query: str,
         user_id: Optional[str] = None,
         limit: int = 10,
+        **kwargs
     ) -> Dict[str, Any]:
         """
         Search memories - find relevant information.
@@ -612,8 +613,8 @@ class MemoryStackClient:
             # Simple search
             results = client.search("user preferences")
             
-            # With user ID (for B2B apps)
-            results = client.search("user preferences", user_id="user_123")
+            # With filters
+            results = client.search("user preferences", user_id="user_123", agent_id="support_bot")
             
             # With limit
             results = client.search("user preferences", limit=5)
@@ -622,6 +623,7 @@ class MemoryStackClient:
             query: Search query
             user_id: Optional end user ID filter
             limit: Maximum results (1-50, default: 10)
+            **kwargs: Additional parameters passed to search API (e.g., agent_id, team_id, session_id, memory_type)
             
         Returns:
             Dict with 'success', 'count', and 'results' keys
@@ -639,6 +641,10 @@ class MemoryStackClient:
         }
         if user_id:
             params["user_id"] = user_id
+            
+        # Add any other provided keywords to params
+        if kwargs:
+            params.update(kwargs)
         
         response = self._make_request('GET', f"{self.base_url}/memories/search", params=params)
         data = self._handle_response(response)

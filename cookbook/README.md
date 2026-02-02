@@ -26,7 +26,7 @@ Real-world examples of AI agents using MemoryStack for persistent memory.
 |---------|----------|-------------|
 | [Coding Assistant](./python/coding-assistant/) | Python | Code assistant that learns your patterns |
 | [AI Coding Tutor](./nextjs/ai-coding-tutor/) | Next.js | LeetCode-style tutor with AI feedback |
-| [AI Code Reviewer](./nextjs/ai-code-reviewer/) | Next.js | Smart code analysis with learning |
+
 
 ### Healthcare
 | Example | Language | Description |
